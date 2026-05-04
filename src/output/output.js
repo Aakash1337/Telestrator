@@ -95,6 +95,11 @@ const drawStroke = (stroke) => {
 const render = () => {
   context.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
+  if (state.background === 'whiteboard') {
+    context.fillStyle = '#f6f7f2';
+    context.fillRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
   for (const stroke of state.strokes) {
     drawStroke(stroke);
   }
@@ -124,4 +129,3 @@ const connect = () => {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 connect();
-

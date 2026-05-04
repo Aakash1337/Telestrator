@@ -1,19 +1,24 @@
 const canvas = document.getElementById('drawingCanvas');
 const context = canvas.getContext('2d');
-const emptyState = document.getElementById('stageEmpty');
+const overlayShell = document.querySelector('.overlay-shell');
+const modeLabel = document.getElementById('modeLabel');
 const colorPicker = document.getElementById('colorPicker');
 const sizeSlider = document.getElementById('sizeSlider');
 const undoButton = document.getElementById('undoButton');
 const clearButton = document.getElementById('clearButton');
 const whiteboardButton = document.getElementById('whiteboardButton');
-const blackboardButton = document.getElementById('blackboardButton');
+const transparentButton = document.getElementById('transparentButton');
+const passThroughButton = document.getElementById('passThroughButton');
+const minimizeButton = document.getElementById('minimizeButton');
+const closeButton = document.getElementById('closeButton');
 const outputUrl = document.getElementById('outputUrl');
 
 const state = {
   tool: 'pen',
   color: colorPicker.value,
   size: Number(sizeSlider.value),
-  background: 'grid',
+  background: 'transparent',
+  isPassThrough: false,
   strokes: [],
   activeStroke: null
 };
@@ -123,15 +128,21 @@ const render = () => {
 
   context.globalAlpha = 1;
   context.globalCompositeOperation = 'source-over';
-  emptyState.classList.toggle('is-hidden', state.strokes.length > 0 || Boolean(state.activeStroke));
 };
 
 const publishState = () => {
   window.telestrator.updateOutputState({
     strokes: state.strokes,
     activeStroke: state.activeStroke,
-    background: 'transparent'
+    background: state.background
   });
+};
+
+const setPassThrough = (shouldPassThrough) => {
+  state.isPassThrough = shouldPassThrough;
+  window.telestrator.setPassThrough(shouldPassThrough);
+  modeLabel.textContent = shouldPassThrough ? 'Pass-through mode' : 'Draw mode';
+  passThroughButton.textContent = shouldPassThrough ? 'Enable Drawing' : 'Pass Through';
 };
 
 const commitActiveStroke = () => {
@@ -216,15 +227,34 @@ undoButton.addEventListener('click', undo);
 clearButton.addEventListener('click', clear);
 
 whiteboardButton.addEventListener('click', () => {
-  document.querySelector('.stage-panel').style.background = '#f6f7f2';
+  state.background = 'whiteboard';
+  overlayShell.classList.add('has-whiteboard');
+  publishState();
 });
 
-blackboardButton.addEventListener('click', () => {
-  document.querySelector('.stage-panel').style.background = '#111414';
+transparentButton.addEventListener('click', () => {
+  state.background = 'transparent';
+  overlayShell.classList.remove('has-whiteboard');
+  publishState();
+});
+
+passThroughButton.addEventListener('click', () => {
+  setPassThrough(!state.isPassThrough);
+});
+
+minimizeButton.addEventListener('click', () => {
+  window.telestrator.minimize();
+});
+
+closeButton.addEventListener('click', () => {
+  window.telestrator.close();
 });
 
 window.telestrator.onClearShortcut(clear);
 window.telestrator.onUndoShortcut(undo);
+window.telestrator.onToggleDrawModeShortcut(() => {
+  setPassThrough(!state.isPassThrough);
+});
 
 window.telestrator.getOutputInfo().then((info) => {
   if (!info) {
@@ -239,4 +269,4 @@ window.telestrator.getOutputInfo().then((info) => {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 publishState();
-
+setPassThrough(false);

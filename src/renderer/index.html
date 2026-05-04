@@ -7,19 +7,19 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main class="app-shell">
-      <section class="stage-panel">
-        <canvas id="drawingCanvas" aria-label="Drawing canvas"></canvas>
-        <div class="stage-empty" id="stageEmpty">
-          <strong>Draw anywhere on this canvas.</strong>
-          <span>OBS browser output mirrors strokes at the local output URL.</span>
-        </div>
-      </section>
+    <main class="overlay-shell">
+      <canvas id="drawingCanvas" aria-label="Desktop overlay drawing canvas"></canvas>
 
       <aside class="control-panel">
         <header>
-          <h1>Telestrator</h1>
-          <p>Overlay MVP</p>
+          <div>
+            <h1>Telestrator</h1>
+            <p id="modeLabel">Draw mode</p>
+          </div>
+          <div class="window-actions">
+            <button id="minimizeButton" title="Minimize">_</button>
+            <button id="closeButton" title="Close">x</button>
+          </div>
         </header>
 
         <div class="tool-grid" aria-label="Drawing tools">
@@ -50,8 +50,10 @@
 
         <div class="action-row">
           <button id="whiteboardButton">Whiteboard</button>
-          <button id="blackboardButton">Blackboard</button>
+          <button id="transparentButton">Transparent</button>
         </div>
+
+        <button id="passThroughButton" class="primary-action">Pass Through</button>
 
         <section class="output-card">
           <h2>OBS Output</h2>
@@ -64,4 +66,3 @@
     <script src="./app.js"></script>
   </body>
 </html>
-

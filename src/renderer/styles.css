@@ -1,19 +1,21 @@
 :root {
   color-scheme: dark;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #101214;
   color: #f2f4f3;
+  background: transparent;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  min-width: 960px;
-  min-height: 620px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  background: transparent;
 }
 
 button,
@@ -21,62 +23,50 @@ input {
   font: inherit;
 }
 
-.app-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 0;
-  height: 100vh;
+.overlay-shell {
+  position: fixed;
+  inset: 0;
+  background: transparent;
 }
 
-.stage-panel {
-  position: relative;
-  overflow: hidden;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    #171a1d;
-  background-size: 48px 48px;
+.overlay-shell.has-whiteboard {
+  background: #f6f7f2;
 }
 
 #drawingCanvas {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   cursor: crosshair;
 }
 
-.stage-empty {
-  position: absolute;
-  left: 32px;
-  bottom: 30px;
-  display: grid;
-  gap: 5px;
-  color: rgba(242, 244, 243, 0.62);
-  pointer-events: none;
-}
-
-.stage-empty.is-hidden {
-  display: none;
-}
-
-.stage-empty strong {
-  color: rgba(242, 244, 243, 0.9);
-  font-size: 18px;
-}
-
 .control-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  border-left: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 22px;
-  background: #202528;
+  gap: 14px;
+  width: 282px;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(24, 28, 31, 0.92);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(14px);
+  -webkit-app-region: no-drag;
 }
 
 .control-panel header {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  -webkit-app-region: drag;
 }
 
 h1,
@@ -86,18 +76,35 @@ p {
 }
 
 h1 {
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: 0;
 }
 
 h2 {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .control-panel header p,
 .output-card p {
-  color: rgba(242, 244, 243, 0.62);
+  color: rgba(242, 244, 243, 0.64);
   line-height: 1.4;
+}
+
+.window-actions {
+  display: flex;
+  gap: 6px;
+  -webkit-app-region: no-drag;
+}
+
+.window-actions button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  color: #f2f4f3;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
 }
 
 .tool-grid {
@@ -107,23 +114,26 @@ h2 {
 }
 
 .tool,
-.action-row button {
+.action-row button,
+.primary-action {
   min-height: 38px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 7px;
   color: #f2f4f3;
-  background: #2d3438;
+  background: rgba(45, 52, 56, 0.96);
   cursor: pointer;
 }
 
 .tool:hover,
-.action-row button:hover {
-  background: #384146;
+.action-row button:hover,
+.primary-action:hover,
+.window-actions button:hover {
+  background: rgba(56, 65, 70, 0.96);
 }
 
 .tool.is-active {
   border-color: #33d17a;
-  background: rgba(51, 209, 122, 0.18);
+  background: rgba(51, 209, 122, 0.22);
 }
 
 .field {
@@ -152,11 +162,20 @@ h2 {
   gap: 8px;
 }
 
+.primary-action {
+  color: #102016;
+  background: #33d17a;
+  font-weight: 700;
+}
+
+.primary-action:hover {
+  background: #45e18b;
+}
+
 .output-card {
   display: grid;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 18px;
+  padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 
