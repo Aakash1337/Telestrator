@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Telestrator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="stage-panel">
+        <canvas id="drawingCanvas" aria-label="Drawing canvas"></canvas>
+        <div class="stage-empty" id="stageEmpty">
+          <strong>Draw anywhere on this canvas.</strong>
+          <span>OBS browser output mirrors strokes at the local output URL.</span>
+        </div>
+      </section>
+
+      <aside class="control-panel">
+        <header>
+          <h1>Telestrator</h1>
+          <p>Overlay MVP</p>
+        </header>
+
+        <div class="tool-grid" aria-label="Drawing tools">
+          <button class="tool is-active" data-tool="pen" title="Pen">Pen</button>
+          <button class="tool" data-tool="highlighter" title="Highlighter">Highlighter</button>
+          <button class="tool" data-tool="laser" title="Fading laser">Laser</button>
+          <button class="tool" data-tool="arrow" title="Arrow">Arrow</button>
+          <button class="tool" data-tool="line" title="Line">Line</button>
+          <button class="tool" data-tool="rectangle" title="Rectangle">Rect</button>
+          <button class="tool" data-tool="ellipse" title="Ellipse">Oval</button>
+          <button class="tool" data-tool="eraser" title="Eraser">Erase</button>
+        </div>
+
+        <label class="field">
+          <span>Color</span>
+          <input id="colorPicker" type="color" value="#33d17a" />
+        </label>
+
+        <label class="field">
+          <span>Stroke</span>
+          <input id="sizeSlider" type="range" min="2" max="42" value="6" />
+        </label>
+
+        <div class="action-row">
+          <button id="undoButton">Undo</button>
+          <button id="clearButton">Clear</button>
+        </div>
+
+        <div class="action-row">
+          <button id="whiteboardButton">Whiteboard</button>
+          <button id="blackboardButton">Blackboard</button>
+        </div>
+
+        <section class="output-card">
+          <h2>OBS Output</h2>
+          <a id="outputUrl" href="#">Starting server...</a>
+          <p>Add this URL as a browser source for transparent telestration output.</p>
+        </section>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+
