@@ -100,6 +100,11 @@ const render = () => {
     context.fillRect(0, 0, window.innerWidth, window.innerHeight);
   }
 
+  if (state.background === 'blackboard') {
+    context.fillStyle = '#111414';
+    context.fillRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
   for (const stroke of state.strokes) {
     drawStroke(stroke);
   }

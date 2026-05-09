@@ -1,24 +1,34 @@
 const express = require('express');
 const http = require('node:http');
+const net = require('node:net');
 const path = require('node:path');
 const { WebSocketServer } = require('ws');
 
 const DEFAULT_PORT = 3217;
 
-const listen = (server, preferredPort) =>
+const canUsePort = (port) =>
   new Promise((resolve, reject) => {
-    const handleError = (error) => {
+    const probe = net.createServer();
+
+    probe.once('error', (error) => {
       if (error.code === 'EADDRINUSE') {
-        server.listen(0, '127.0.0.1');
+        resolve(false);
         return;
       }
 
       reject(error);
-    };
+    });
 
-    server.once('error', handleError);
+    probe.listen(port, '127.0.0.1', () => {
+      probe.close(() => resolve(true));
+    });
+  });
+
+const listen = (server, preferredPort) =>
+  new Promise((resolve, reject) => {
+    server.once('error', reject);
     server.listen(preferredPort, '127.0.0.1', () => {
-      server.off('error', handleError);
+      server.off('error', reject);
       resolve(server.address().port);
     });
   });
@@ -37,7 +47,8 @@ const createOutputServer = async () => {
     }
   });
 
-  const port = await listen(server, DEFAULT_PORT);
+  const preferredPort = (await canUsePort(DEFAULT_PORT)) ? DEFAULT_PORT : 0;
+  const port = await listen(server, preferredPort);
 
   return {
     info: {
@@ -62,4 +73,3 @@ const createOutputServer = async () => {
 };
 
 module.exports = { createOutputServer };
-

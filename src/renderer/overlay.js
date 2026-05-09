@@ -1,25 +1,15 @@
 const canvas = document.getElementById('drawingCanvas');
 const context = canvas.getContext('2d');
 const overlayShell = document.querySelector('.overlay-shell');
-const modeLabel = document.getElementById('modeLabel');
-const colorPicker = document.getElementById('colorPicker');
-const sizeSlider = document.getElementById('sizeSlider');
-const undoButton = document.getElementById('undoButton');
-const clearButton = document.getElementById('clearButton');
-const whiteboardButton = document.getElementById('whiteboardButton');
-const transparentButton = document.getElementById('transparentButton');
-const passThroughButton = document.getElementById('passThroughButton');
-const minimizeButton = document.getElementById('minimizeButton');
-const closeButton = document.getElementById('closeButton');
-const outputUrl = document.getElementById('outputUrl');
 
 const state = {
   tool: 'pen',
-  color: colorPicker.value,
-  size: Number(sizeSlider.value),
+  color: '#33d17a',
+  size: 6,
   background: 'transparent',
   isPassThrough: false,
   strokes: [],
+  redoStack: [],
   activeStroke: null
 };
 
@@ -33,17 +23,16 @@ const getPoint = (event) => {
 };
 
 const resizeCanvas = () => {
-  const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
+  canvas.width = Math.round(window.innerWidth * dpr);
+  canvas.height = Math.round(window.innerHeight * dpr);
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   render();
 };
 
 const denormalize = (point) => ({
-  x: point.x * canvas.clientWidth,
-  y: point.y * canvas.clientHeight
+  x: point.x * window.innerWidth,
+  y: point.y * window.innerHeight
 });
 
 const drawArrowHead = (from, to, size) => {
@@ -68,7 +57,7 @@ const applyStrokeStyle = (stroke) => {
 };
 
 const drawStroke = (stroke) => {
-  if (stroke.points.length === 0) {
+  if (!stroke || stroke.points.length === 0) {
     return;
   }
 
@@ -116,16 +105,13 @@ const drawStroke = (stroke) => {
 };
 
 const render = () => {
-  context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  context.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
   for (const stroke of state.strokes) {
     drawStroke(stroke);
   }
 
-  if (state.activeStroke) {
-    drawStroke(state.activeStroke);
-  }
-
+  drawStroke(state.activeStroke);
   context.globalAlpha = 1;
   context.globalCompositeOperation = 'source-over';
 };
@@ -134,15 +120,9 @@ const publishState = () => {
   window.telestrator.updateOutputState({
     strokes: state.strokes,
     activeStroke: state.activeStroke,
+    redoStack: state.redoStack,
     background: state.background
   });
-};
-
-const setPassThrough = (shouldPassThrough) => {
-  state.isPassThrough = shouldPassThrough;
-  window.telestrator.setPassThrough(shouldPassThrough);
-  modeLabel.textContent = shouldPassThrough ? 'Pass-through mode' : 'Draw mode';
-  passThroughButton.textContent = shouldPassThrough ? 'Enable Drawing' : 'Pass Through';
 };
 
 const commitActiveStroke = () => {
@@ -151,13 +131,27 @@ const commitActiveStroke = () => {
   }
 
   state.strokes.push(state.activeStroke);
+  state.redoStack = [];
   state.activeStroke = null;
   render();
   publishState();
 };
 
+const capturePointer = (event) => {
+  try {
+    canvas.setPointerCapture(event.pointerId);
+  } catch {
+    // Some Electron/Windows display transitions can make pointer capture fail.
+    // Drawing should still start; capture only keeps later pointer events attached.
+  }
+};
+
 const beginStroke = (event) => {
-  canvas.setPointerCapture(event.pointerId);
+  if (state.isPassThrough) {
+    return;
+  }
+
+  capturePointer(event);
   const point = getPoint(event);
 
   state.activeStroke = {
@@ -174,7 +168,7 @@ const beginStroke = (event) => {
 };
 
 const updateStroke = (event) => {
-  if (!state.activeStroke) {
+  if (!state.activeStroke || state.isPassThrough) {
     return;
   }
 
@@ -191,82 +185,66 @@ const updateStroke = (event) => {
 };
 
 const undo = () => {
-  state.strokes.pop();
+  const stroke = state.strokes.pop();
+  if (stroke) {
+    state.redoStack.push(stroke);
+  }
+  render();
+  publishState();
+};
+
+const redo = () => {
+  const stroke = state.redoStack.pop();
+  if (stroke) {
+    state.strokes.push(stroke);
+  }
   render();
   publishState();
 };
 
 const clear = () => {
+  if (state.strokes.length > 0) {
+    state.redoStack = [...state.strokes];
+  }
   state.strokes = [];
   state.activeStroke = null;
   render();
   publishState();
 };
 
-document.querySelectorAll('.tool').forEach((button) => {
-  button.addEventListener('click', () => {
-    state.tool = button.dataset.tool;
-    document.querySelectorAll('.tool').forEach((tool) => tool.classList.toggle('is-active', tool === button));
-  });
-});
-
-colorPicker.addEventListener('input', () => {
-  state.color = colorPicker.value;
-});
-
-sizeSlider.addEventListener('input', () => {
-  state.size = Number(sizeSlider.value);
-});
-
 canvas.addEventListener('pointerdown', beginStroke);
 canvas.addEventListener('pointermove', updateStroke);
 canvas.addEventListener('pointerup', commitActiveStroke);
 canvas.addEventListener('pointercancel', commitActiveStroke);
 
-undoButton.addEventListener('click', undo);
-clearButton.addEventListener('click', clear);
-
-whiteboardButton.addEventListener('click', () => {
-  state.background = 'whiteboard';
-  overlayShell.classList.add('has-whiteboard');
-  publishState();
+window.telestrator.onOverlaySetToolState((toolState) => {
+  state.tool = toolState.tool;
+  state.color = toolState.color;
+  state.size = toolState.size;
 });
 
-transparentButton.addEventListener('click', () => {
-  state.background = 'transparent';
-  overlayShell.classList.remove('has-whiteboard');
-  publishState();
+window.telestrator.onOverlayUndo(undo);
+window.telestrator.onOverlayRedo(redo);
+window.telestrator.onOverlayClear(clear);
+
+window.telestrator.onOverlaySetDrawingState((drawingState) => {
+  state.strokes = Array.isArray(drawingState?.strokes) ? drawingState.strokes : [];
+  state.redoStack = Array.isArray(drawingState?.redoStack) ? drawingState.redoStack : [];
+  state.activeStroke = drawingState?.activeStroke ?? null;
+  render();
 });
 
-passThroughButton.addEventListener('click', () => {
-  setPassThrough(!state.isPassThrough);
+window.telestrator.onOverlaySetBackground((background) => {
+  state.background = background;
+  overlayShell.classList.toggle('has-whiteboard', background === 'whiteboard');
+  overlayShell.classList.toggle('has-blackboard', background === 'blackboard');
 });
 
-minimizeButton.addEventListener('click', () => {
-  window.telestrator.minimize();
-});
-
-closeButton.addEventListener('click', () => {
-  window.telestrator.close();
-});
-
-window.telestrator.onClearShortcut(clear);
-window.telestrator.onUndoShortcut(undo);
-window.telestrator.onToggleDrawModeShortcut(() => {
-  setPassThrough(!state.isPassThrough);
-});
-
-window.telestrator.getOutputInfo().then((info) => {
-  if (!info) {
-    outputUrl.textContent = 'Output server unavailable';
-    return;
-  }
-
-  outputUrl.textContent = info.outputUrl;
-  outputUrl.href = info.outputUrl;
+window.telestrator.onOverlaySetPassThrough((shouldPassThrough) => {
+  state.isPassThrough = shouldPassThrough;
+  overlayShell.classList.toggle('is-pass-through', shouldPassThrough);
 });
 
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
-publishState();
-setPassThrough(false);
+window.telestrator.overlayReady();

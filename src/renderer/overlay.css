@@ -1,0 +1,38 @@
+:root {
+  background: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.overlay-shell {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+
+.overlay-shell.has-whiteboard {
+  background: #f6f7f2;
+}
+
+.overlay-shell.has-blackboard {
+  background: #111414;
+}
+
+#drawingCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  cursor: crosshair;
+}
+
+.overlay-shell.is-pass-through #drawingCanvas {
+  cursor: default;
+}

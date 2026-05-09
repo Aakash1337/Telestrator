@@ -5,7 +5,7 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "node scripts/start-electron.js",
-    "lint": "node --check src/main/main.js && node --check src/main/preload.js && node --check src/renderer/app.js && node --check src/output/output.js && node --check src/server/output-server.js",
+    "lint": "node --check src/main/main.js && node --check src/main/preload.js && node --check src/renderer/overlay.js && node --check src/renderer/toolbar.js && node --check src/output/output.js && node --check src/server/output-server.js",
     "test": "npm run lint && node --check scripts/start-electron.js && node --test tests/*.test.js"
   },
   "keywords": [

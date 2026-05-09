@@ -2,11 +2,25 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('telestrator', {
   getOutputInfo: () => ipcRenderer.invoke('output:get-info'),
+  listDisplays: () => ipcRenderer.invoke('displays:list'),
+  overlayReady: () => ipcRenderer.send('overlay:ready'),
   updateOutputState: (state) => ipcRenderer.send('output:update-state', state),
-  setPassThrough: (shouldPassThrough) => ipcRenderer.send('overlay:set-pass-through', shouldPassThrough),
+  setToolState: (state) => ipcRenderer.send('toolbar:set-tool-state', state),
+  undo: () => ipcRenderer.send('toolbar:undo'),
+  redo: () => ipcRenderer.send('toolbar:redo'),
+  clear: () => ipcRenderer.send('toolbar:clear'),
+  setBackground: (background) => ipcRenderer.send('toolbar:set-background', background),
+  setPassThrough: (shouldPassThrough) => ipcRenderer.send('toolbar:set-pass-through', shouldPassThrough),
+  setDisplay: (displayId) => ipcRenderer.send('toolbar:set-display', displayId),
   minimize: () => ipcRenderer.send('window:minimize'),
   close: () => ipcRenderer.send('window:close'),
-  onClearShortcut: (callback) => ipcRenderer.on('shortcut:clear', callback),
-  onUndoShortcut: (callback) => ipcRenderer.on('shortcut:undo', callback),
-  onToggleDrawModeShortcut: (callback) => ipcRenderer.on('shortcut:toggle-draw-mode', callback)
+  onOverlaySetToolState: (callback) => ipcRenderer.on('overlay:set-tool-state', (_event, state) => callback(state)),
+  onOverlayUndo: (callback) => ipcRenderer.on('overlay:undo', callback),
+  onOverlayRedo: (callback) => ipcRenderer.on('overlay:redo', callback),
+  onOverlayClear: (callback) => ipcRenderer.on('overlay:clear', callback),
+  onOverlaySetBackground: (callback) => ipcRenderer.on('overlay:set-background', (_event, background) => callback(background)),
+  onOverlaySetDrawingState: (callback) => ipcRenderer.on('overlay:set-drawing-state', (_event, state) => callback(state)),
+  onOverlaySetPassThrough: (callback) => ipcRenderer.on('overlay:set-pass-through', (_event, shouldPassThrough) => callback(shouldPassThrough)),
+  onToolbarToggleDrawMode: (callback) => ipcRenderer.on('toolbar:toggle-draw-mode', callback),
+  onToolbarShortcut: (callback) => ipcRenderer.on('toolbar:shortcut', (_event, shortcut) => callback(shortcut))
 });

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Telestrator Tools</title>
+    <link rel="stylesheet" href="./toolbar.css" />
+  </head>
+  <body>
+    <aside class="control-panel">
+      <header>
+        <div>
+          <h1>Telestrator</h1>
+          <p id="modeLabel">Draw mode</p>
+        </div>
+        <div class="window-actions">
+          <button id="minimizeButton" title="Minimize">_</button>
+          <button id="closeButton" title="Close">x</button>
+        </div>
+      </header>
+
+      <div class="tool-grid" aria-label="Drawing tools">
+        <button class="tool is-active" data-tool="pen" title="Pen">Pen</button>
+        <button class="tool" data-tool="highlighter" title="Highlighter">Highlighter</button>
+        <button class="tool" data-tool="laser" title="Fading laser">Laser</button>
+        <button class="tool" data-tool="arrow" title="Arrow">Arrow</button>
+        <button class="tool" data-tool="line" title="Line">Line</button>
+        <button class="tool" data-tool="rectangle" title="Rectangle">Rect</button>
+        <button class="tool" data-tool="ellipse" title="Ellipse">Oval</button>
+        <button class="tool" data-tool="eraser" title="Eraser">Erase</button>
+      </div>
+
+      <label class="field">
+        <span>Color</span>
+        <input id="colorPicker" type="color" value="#33d17a" />
+      </label>
+
+      <label class="field">
+        <span>Stroke</span>
+        <input id="sizeSlider" type="range" min="2" max="42" value="6" />
+      </label>
+
+      <div class="action-row">
+        <button id="undoButton">Undo</button>
+        <button id="redoButton">Redo</button>
+      </div>
+
+      <div class="action-row">
+        <button id="clearButton">Clear</button>
+        <button id="passThroughButton" class="primary-action">Pass Through</button>
+      </div>
+
+      <div class="action-row">
+        <button id="whiteboardButton">Whiteboard</button>
+        <button id="blackboardButton">Blackboard</button>
+      </div>
+
+      <details class="settings-panel">
+        <summary>Settings</summary>
+
+        <section class="setting-group">
+          <h2>Displays</h2>
+          <label class="field">
+            <span>Active Display</span>
+            <select id="displaySelect"></select>
+          </label>
+        </section>
+
+        <section class="keybind-section">
+          <h2>Shortcuts</h2>
+          <div id="keybindList" class="keybind-list"></div>
+          <button id="resetKeybindsButton">Reset Shortcuts</button>
+        </section>
+      </details>
+
+      <section class="output-card">
+        <h2>OBS Output</h2>
+        <a id="outputUrl" href="#">Starting server...</a>
+        <p>Add this URL as a browser source for transparent telestration output.</p>
+      </section>
+    </aside>
+
+    <script src="./toolbar.js"></script>
+  </body>
+</html>
