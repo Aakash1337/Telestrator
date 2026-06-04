@@ -8,6 +8,8 @@ let selectedDisplayId = null;
 let useAllDisplays = false;
 let overlaysHidden = false;
 let isPassThroughMode = false;
+let passThroughTransitionId = 0;
+let toolbarDockSide = 'left';
 
 const overlayWindows = new Map();
 const overlayDisplayIds = new WeakMap();
@@ -93,6 +95,14 @@ const setOverlayPassThrough = (overlayWindow, shouldPassThrough) => {
   overlayWindow.setIgnoreMouseEvents(false);
 };
 
+const sendOverlayPassThroughState = (overlayWindow, shouldPassThrough) => {
+  if (!overlayWindow || overlayWindow.isDestroyed() || !readyOverlayWindows.has(overlayWindow)) {
+    return;
+  }
+
+  overlayWindow.webContents.send('overlay:set-pass-through', shouldPassThrough);
+};
+
 const configureOverlayWindow = (overlayWindow, display) => {
   overlayWindow.setBounds(display.bounds);
   overlayWindow.setAlwaysOnTop(true, 'screen-saver', 0);
@@ -107,6 +117,12 @@ const bringToolbarToFront = () => {
   toolbarWindow.setAlwaysOnTop(true, 'screen-saver', 1);
   toolbarWindow.show();
   toolbarWindow.moveTop();
+};
+
+const bringToolbarToFrontSoon = () => {
+  bringToolbarToFront();
+  setTimeout(bringToolbarToFront, 0);
+  setTimeout(bringToolbarToFront, 75);
 };
 
 const buildOutputState = () => {
@@ -156,6 +172,7 @@ const showOverlayWindow = (overlayWindow, display) => {
   overlayWindow.showInactive();
   overlayWindow.moveTop();
   syncOverlayWindow(overlayWindow);
+  bringToolbarToFrontSoon();
 };
 
 const createOverlayWindow = (display) => {
@@ -295,28 +312,107 @@ const updateTargetDrawingStates = (mutator) => {
 };
 
 const setTargetOverlaysPassThrough = (shouldPassThrough) => {
-  isPassThroughMode = Boolean(shouldPassThrough);
+  const nextPassThroughMode = Boolean(shouldPassThrough);
+  isPassThroughMode = nextPassThroughMode;
+  passThroughTransitionId += 1;
+  const transitionId = passThroughTransitionId;
 
   for (const overlayWindow of overlayWindows.values()) {
     setOverlayPassThrough(overlayWindow, true);
   }
 
-  for (const display of getTargetDisplays()) {
-    const overlayWindow = ensureOverlayWindow(display);
-    setOverlayPassThrough(overlayWindow, isPassThroughMode);
-
-    if (readyOverlayWindows.has(overlayWindow)) {
-      overlayWindow.webContents.send('overlay:set-pass-through', isPassThroughMode);
+  const applyRendererStateToTargets = () => {
+    if (transitionId !== passThroughTransitionId) {
+      return;
     }
-  }
+
+    for (const display of getTargetDisplays()) {
+      const overlayWindow = ensureOverlayWindow(display);
+      sendOverlayPassThroughState(overlayWindow, nextPassThroughMode);
+    }
+
+    bringToolbarToFrontSoon();
+  };
 
   updateDrawingShortcuts();
+  bringToolbarToFrontSoon();
+
+  if (nextPassThroughMode) {
+    applyRendererStateToTargets();
+    return;
+  }
+
+  applyRendererStateToTargets();
+
+  setTimeout(() => {
+    if (transitionId !== passThroughTransitionId) {
+      return;
+    }
+
+    for (const display of getTargetDisplays()) {
+      setOverlayPassThrough(ensureOverlayWindow(display), false);
+    }
+
+    bringToolbarToFrontSoon();
+  }, 16);
+};
+
+const TOOLBAR_COLLAPSED_WIDTH = 92;
+const TOOLBAR_EXPANDED_WIDTH = 320;
+const TOOLBAR_HEIGHT = 720;
+
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+const setToolbarWidth = (width) => {
+  if (!toolbarWindow || toolbarWindow.isDestroyed()) {
+    return;
+  }
+
+  const bounds = toolbarWindow.getBounds();
+  const display = screen.getDisplayMatching(bounds);
+  const workArea = display.workArea;
+  const currentRight = bounds.x + bounds.width;
+  const workAreaRight = workArea.x + workArea.width;
+  const shouldDockRight = toolbarDockSide === 'right' || bounds.x + width > workAreaRight;
+  const nextRight = shouldDockRight ? currentRight : bounds.x + width;
+  const nextX = shouldDockRight
+    ? clamp(nextRight - width, workArea.x, workAreaRight - width)
+    : clamp(bounds.x, workArea.x, workAreaRight - width);
+
+  toolbarDockSide = shouldDockRight ? 'right' : 'left';
+
+  toolbarWindow.setBounds({
+    x: nextX,
+    y: bounds.y,
+    width,
+    height: bounds.height
+  });
+  toolbarWindow.webContents.send('toolbar:dock-side', toolbarDockSide);
+};
+
+const setToolbarInteractiveRegions = (rects) => {
+  if (!toolbarWindow || toolbarWindow.isDestroyed() || typeof toolbarWindow.setShape !== 'function') {
+    return;
+  }
+
+  const normalizedRects = Array.isArray(rects)
+    ? rects
+      .map((rect) => ({
+        x: Math.max(0, Math.round(Number(rect?.x) || 0)),
+        y: Math.max(0, Math.round(Number(rect?.y) || 0)),
+        width: Math.max(0, Math.round(Number(rect?.width) || 0)),
+        height: Math.max(0, Math.round(Number(rect?.height) || 0))
+      }))
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+    : [];
+
+  toolbarWindow.setShape(normalizedRects);
 };
 
 const createToolbarWindow = () => {
   toolbarWindow = new BrowserWindow({
-    width: 318,
-    height: 620,
+    width: TOOLBAR_COLLAPSED_WIDTH,
+    height: TOOLBAR_HEIGHT,
     x: 40,
     y: 40,
     title: 'Telestrator Tools',
@@ -361,6 +457,10 @@ const drawingShortcuts = [
   ['CommandOrControl+Y', 'Ctrl+Y'],
   ['CommandOrControl+C', 'Ctrl+C'],
   ['CommandOrControl+V', 'Ctrl+V'],
+  ['CommandOrControl+Shift+F', 'Ctrl+Shift+F'],
+  ['CommandOrControl+Shift+3', 'Ctrl+Shift+3'],
+  ['CommandOrControl+Shift+L', 'Ctrl+Shift+L'],
+  ['CommandOrControl+Shift+W', 'Ctrl+Shift+W'],
   ['E', 'E'],
   ['W', 'W'],
   ['K', 'K'],
@@ -444,6 +544,7 @@ ipcMain.on('output:update-state', (event, state) => {
 
   setStoredDrawingState(displayId, state);
   broadcastOutputState();
+  bringToolbarToFront();
 });
 
 ipcMain.on('overlay:ready', (event) => {
@@ -521,7 +622,6 @@ ipcMain.on('toolbar:set-pass-through', (_event, shouldPassThrough) => {
 ipcMain.on('toolbar:set-display', (_event, displayId) => {
   useAllDisplays = displayId === 'all';
   selectedDisplayId = useAllDisplays ? null : Number(displayId);
-  overlaysHidden = false;
   reconcileOverlayWindows({ recreate: true });
 });
 
@@ -531,6 +631,14 @@ ipcMain.on('window:minimize', () => {
 
 ipcMain.on('window:close', () => {
   toolbarWindow?.close();
+});
+
+ipcMain.on('toolbar:set-expanded', (_event, expanded) => {
+  setToolbarWidth(expanded ? TOOLBAR_EXPANDED_WIDTH : TOOLBAR_COLLAPSED_WIDTH);
+});
+
+ipcMain.on('toolbar:set-interactive-regions', (_event, rects) => {
+  setToolbarInteractiveRegions(rects);
 });
 
 app.on('window-all-closed', () => {

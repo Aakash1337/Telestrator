@@ -7,78 +7,373 @@
     <link rel="stylesheet" href="./toolbar.css" />
   </head>
   <body>
-    <aside class="control-panel">
-      <header>
-        <div>
-          <h1>Telestrator</h1>
-          <p id="modeLabel">Draw mode</p>
+    <div class="root">
+      <aside class="panel" id="panel">
+        <button class="logo" id="appLogo" type="button" aria-label="Telestrator" data-tip="Telestrator">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 3.5 L20 14 H12 Z" fill="#ffffff" />
+            <rect x="12.5" y="13.5" width="7" height="7.5" fill="#ffffff" />
+            <path d="M13.5 21 H18.5 L16 25.5 Z" fill="#ffffff" />
+            <circle cx="16" cy="27" r="1.1" fill="#ffffff" />
+          </svg>
+        </button>
+
+        <div class="toolbar" id="toolbar">
+          <button
+            class="tool-btn toggle is-active"
+            type="button"
+            data-action="toggle-ink-visible"
+            data-tip="Ink visibility unavailable"
+            disabled
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M3 16 C7 9, 12 6, 16 6 C20 6, 25 9, 29 16 C25 23, 20 26, 16 26 C12 26, 7 23, 3 16 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              <circle cx="16" cy="16" r="4.2" fill="currentColor" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn toggle"
+            type="button"
+            data-action="toggle-pass-through"
+            data-tip="Cursor"
+            data-hotkey="Ctrl+Shift+D"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M6 3 L6 23 L11 18.5 L14.5 26.5 L17.5 25 L14 17 L21 17 Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn toggle has-flyout"
+            type="button"
+            data-action="toggle-fading"
+            data-flyout="fading"
+            data-tip="Fading ink"
+            data-hotkey="Ctrl+Shift+F"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="19" r="8" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <line x1="16" y1="19" x2="16" y2="13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="13" y1="6" x2="19" y2="6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="16" y1="6" x2="16" y2="9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="6" y1="28" x2="26" y2="6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn has-flyout"
+            type="button"
+            data-action="select-pen"
+            data-flyout="pen"
+            data-tip="Pen"
+            data-hotkey="Ctrl+Shift+3"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M5 27 L5 23 L20 8 L24 12 L9 27 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M19 9 L23 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M21 6 L26 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn has-flyout"
+            type="button"
+            data-action="select-shape"
+            data-flyout="shape"
+            data-tip="Line"
+            data-hotkey="Ctrl+Shift+L"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <line x1="6" y1="26" x2="26" y2="6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn"
+            type="button"
+            data-action="select-eraser"
+            data-tip="Eraser"
+            data-hotkey="X"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M19 5 L27 13 L15 25 L7 25 L4 22 L17 9 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              <line x1="11" y1="15" x2="19" y2="23" stroke="currentColor" stroke-width="2.2" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn has-flyout size-btn"
+            type="button"
+            data-action="select-size"
+            data-flyout="size"
+            data-tip="Stroke size"
+          >
+            <span class="size-dot" id="sizeDot" aria-hidden="true"></span>
+          </button>
+
+          <button
+            class="tool-btn"
+            type="button"
+            data-action="undo"
+            data-tip="Undo"
+            data-hotkey="Ctrl+Z"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M6 13 L11 8 M6 13 L11 18 M6 13 H19 A7 7 0 0 1 19 27 H13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn"
+            type="button"
+            data-action="clear"
+            data-tip="Clear"
+            data-hotkey="E"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <line x1="5" y1="9" x2="27" y2="9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M12 9 V6 A1.5 1.5 0 0 1 13.5 4.5 H18.5 A1.5 1.5 0 0 1 20 6 V9" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <path d="M8 9 L9.5 27 A2 2 0 0 0 11.5 29 H20.5 A2 2 0 0 0 22.5 27 L24 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn has-flyout"
+            type="button"
+            data-action="toggle-whiteboard"
+            data-flyout="board"
+            data-tip="Whiteboard"
+            data-hotkey="Ctrl+Shift+W"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="3" y="4" width="26" height="17" rx="0.8" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <line x1="16" y1="21" x2="16" y2="26" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="10" y1="28" x2="22" y2="28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M11 28 L16 24 L21 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn"
+            type="button"
+            data-action="screenshot"
+            data-tip="Screenshot"
+            data-hotkey="Ctrl+C"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M5 9 H10 L12 6 H20 L22 9 H27 A2 2 0 0 1 29 11 V25 A2 2 0 0 1 27 27 H5 A2 2 0 0 1 3 25 V11 A2 2 0 0 1 5 9 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+              <circle cx="16" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="2.2" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn"
+            type="button"
+            data-action="open-menu"
+            data-tip="Menu"
+          >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="7" y="6" width="18" height="23" rx="2" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <rect x="12" y="3" width="8" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <line x1="11" y1="14" x2="21" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="11" y1="19" x2="21" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="11" y1="24" x2="18" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            class="tool-btn color-btn"
+            type="button"
+            data-action="open-color"
+            data-flyout="color"
+            data-tip="Color"
+          >
+            <span class="color-quadrants" aria-hidden="true">
+              <span style="background:#22d3ee"></span>
+              <span style="background:#facc15"></span>
+              <span style="background:#ec4899"></span>
+              <span style="background:#111111"></span>
+            </span>
+          </button>
+
+          <button
+            class="tool-btn current-color-btn"
+            type="button"
+            data-action="open-color"
+            data-flyout="color"
+            data-tip="Current color"
+          >
+            <span class="current-color-swatch" id="currentColorSwatch" aria-hidden="true"></span>
+          </button>
         </div>
-        <div class="window-actions">
-          <button id="minimizeButton" title="Minimize">_</button>
-          <button id="closeButton" title="Close">x</button>
+
+        <div class="window-actions" id="windowActions">
+          <button id="minimizeButton" type="button" title="Minimize" aria-label="Minimize">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="18" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+          <button id="closeButton" type="button" title="Close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
         </div>
-      </header>
+      </aside>
 
-      <div class="tool-grid" aria-label="Drawing tools">
-        <button class="tool is-active" data-tool="pen" title="Pen">Pen</button>
-        <button class="tool" data-tool="highlighter" title="Highlighter">Highlighter</button>
-        <button class="tool" data-tool="laser" title="Fading laser">Laser</button>
-        <button class="tool" data-tool="arrow" title="Arrow">Arrow</button>
-        <button class="tool" data-tool="line" title="Line">Line</button>
-        <button class="tool" data-tool="rectangle" title="Rectangle">Rect</button>
-        <button class="tool" data-tool="ellipse" title="Ellipse">Oval</button>
-        <button class="tool" data-tool="eraser" title="Eraser">Erase</button>
-      </div>
+      <div class="flyout-host" id="flyoutHost">
+        <div class="flyout" id="flyout-fading" data-flyout-name="fading" data-anchor="toggle-fading">
+          <button class="flyout-btn" type="button" data-action="set-fade" data-fade="3" data-tip="Fade in 3s">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="18" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+              <text x="16" y="21.5" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Segoe UI, sans-serif">3</text>
+              <line x1="13" y1="5" x2="19" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="16" y1="5" x2="16" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-fade" data-fade="5" data-tip="Fade in 5s">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="18" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+              <text x="16" y="21.5" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Segoe UI, sans-serif">5</text>
+              <line x1="13" y1="5" x2="19" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="16" y1="5" x2="16" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-fade" data-fade="8" data-tip="Fade in 8s">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="18" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+              <text x="16" y="21.5" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="Segoe UI, sans-serif">8</text>
+              <line x1="13" y1="5" x2="19" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="16" y1="5" x2="16" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
 
-      <label class="field">
-        <span>Color</span>
-        <input id="colorPicker" type="color" value="#33d17a" />
-      </label>
+        <div class="flyout" id="flyout-pen" data-flyout-name="pen" data-anchor="select-pen">
+          <button class="flyout-btn is-active" type="button" data-action="set-pen-tool" data-pen="pen" data-tip="Pen">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M5 27 L5 23 L20 8 L24 12 L9 27 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M19 9 L23 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M21 6 L26 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-pen-tool" data-pen="highlighter" data-tip="Highlighter">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M11 17 L4 24 L4 28 L8 28 L15 21 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M14 14 L18 10 L25 17 L21 21 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <line x1="22" y1="6" x2="28" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-pen-tool" data-pen="text" data-tip="Text" disabled>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <text x="16" y="24" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor" font-family="Segoe UI, sans-serif">A</text>
+            </svg>
+          </button>
+        </div>
 
-      <label class="field">
-        <span>Stroke</span>
-        <input id="sizeSlider" type="range" min="2" max="42" value="6" />
-      </label>
+        <div class="flyout" id="flyout-shape" data-flyout-name="shape" data-anchor="select-shape">
+          <button class="flyout-btn is-active" type="button" data-action="set-shape" data-shape="line" data-tip="Line">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <line x1="6" y1="26" x2="26" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-shape" data-shape="ellipse" data-tip="Ellipse">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.2" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-shape" data-shape="rectangle" data-tip="Rectangle">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="5" y="8" width="22" height="16" fill="none" stroke="currentColor" stroke-width="2.2" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-shape" data-shape="arrow" data-tip="Arrow">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M26 6 L8 24 M26 6 H17 M26 6 V15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
 
-      <div class="action-row">
-        <button id="undoButton">Undo</button>
-        <button id="redoButton">Redo</button>
-      </div>
+        <div class="flyout" id="flyout-size" data-flyout-name="size" data-anchor="select-size">
+          <button class="flyout-btn size-flyout-btn" type="button" data-action="set-size" data-size="3" data-tip="Extra small">
+            <span class="size-preview" style="width:5px;height:5px"></span>
+          </button>
+          <button class="flyout-btn size-flyout-btn" type="button" data-action="set-size" data-size="6" data-tip="Small">
+            <span class="size-preview" style="width:9px;height:9px"></span>
+          </button>
+          <button class="flyout-btn size-flyout-btn" type="button" data-action="set-size" data-size="14" data-tip="Medium">
+            <span class="size-preview" style="width:14px;height:14px"></span>
+          </button>
+          <button class="flyout-btn size-flyout-btn" type="button" data-action="set-size" data-size="22" data-tip="Large">
+            <span class="size-preview" style="width:20px;height:20px"></span>
+          </button>
+          <button class="flyout-btn size-flyout-btn" type="button" data-action="set-size" data-size="34" data-tip="Extra large">
+            <span class="size-preview" style="width:26px;height:26px"></span>
+          </button>
+        </div>
 
-      <div class="action-row">
-        <button id="clearButton">Clear</button>
-        <button id="passThroughButton" class="primary-action">Pass Through</button>
-      </div>
+        <div class="flyout" id="flyout-board" data-flyout-name="board" data-anchor="toggle-whiteboard">
+          <button class="flyout-btn" type="button" data-action="set-board" data-board="whiteboard" data-tip="Whiteboard">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="3" y="4" width="26" height="17" rx="0.8" fill="#ffffff" stroke="currentColor" stroke-width="2" />
+              <line x1="16" y1="21" x2="16" y2="26" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="10" y1="28" x2="22" y2="28" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-board" data-board="blackboard" data-tip="Blackboard">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="3" y="4" width="26" height="17" rx="0.8" fill="#0f172a" stroke="currentColor" stroke-width="2" />
+              <line x1="16" y1="21" x2="16" y2="26" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="10" y1="28" x2="22" y2="28" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="flyout-btn" type="button" data-action="set-board" data-board="transparent" data-tip="Transparent">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="3" y="4" width="26" height="17" rx="0.8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" />
+              <line x1="16" y1="21" x2="16" y2="26" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="10" y1="28" x2="22" y2="28" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
 
-      <div class="action-row">
-        <button id="whiteboardButton">Whiteboard</button>
-        <button id="blackboardButton">Blackboard</button>
-      </div>
-
-      <details class="settings-panel">
-        <summary>Settings</summary>
-
-        <section class="setting-group">
-          <h2>Displays</h2>
-          <label class="field">
-            <span>Active Display</span>
-            <select id="displaySelect"></select>
+        <div class="flyout color-flyout" id="flyout-color" data-flyout-name="color" data-anchor="open-color">
+          <div class="color-grid" id="colorGrid"></div>
+          <label class="custom-color">
+            <span>Custom</span>
+            <input id="colorPicker" type="color" value="#22c55e" />
           </label>
-        </section>
+        </div>
 
-        <section class="keybind-section">
-          <h2>Shortcuts</h2>
-          <div id="keybindList" class="keybind-list"></div>
-          <button id="resetKeybindsButton">Reset Shortcuts</button>
-        </section>
-      </details>
+        <div class="flyout drawer" id="flyout-menu" data-flyout-name="menu" data-anchor="open-menu">
+          <header class="drawer-header">
+            <h1>Settings</h1>
+            <p id="modeLabel">Draw mode</p>
+          </header>
 
-      <section class="output-card">
-        <h2>OBS Output</h2>
-        <a id="outputUrl" href="#">Starting server...</a>
-        <p>Add this URL as a browser source for transparent telestration output.</p>
-      </section>
-    </aside>
+          <section class="drawer-section">
+            <h2>Display</h2>
+            <select id="displaySelect"></select>
+          </section>
+
+          <section class="drawer-section output-section">
+            <h2>OBS browser source</h2>
+            <a id="outputUrl" href="#" target="_blank" rel="noreferrer">Starting server...</a>
+            <p class="hint">Add this URL as a browser source for transparent telestration output.</p>
+          </section>
+
+          <section class="drawer-section">
+            <h2>Shortcuts</h2>
+            <div id="keybindList" class="keybind-list"></div>
+            <button id="resetKeybindsButton" type="button">Reset shortcuts</button>
+          </section>
+        </div>
+      </div>
+
+      <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true">
+        <span class="tooltip-label" id="tooltipLabel"></span>
+        <span class="tooltip-hotkey" id="tooltipHotkey"></span>
+      </div>
+    </div>
 
     <script src="./toolbar.js"></script>
   </body>

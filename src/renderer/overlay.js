@@ -241,6 +241,10 @@ window.telestrator.onOverlaySetBackground((background) => {
 });
 
 window.telestrator.onOverlaySetPassThrough((shouldPassThrough) => {
+  if (shouldPassThrough) {
+    commitActiveStroke();
+  }
+
   state.isPassThrough = shouldPassThrough;
   overlayShell.classList.toggle('is-pass-through', shouldPassThrough);
 });

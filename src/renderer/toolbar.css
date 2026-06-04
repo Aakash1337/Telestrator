@@ -1,8 +1,39 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #f2f4f3;
-  background: transparent;
+  font-family: "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Outer shell — Epic Pen's warm dark brown wrapper */
+  --panel-bg: #2a2724;
+  --panel-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --panel-radius: 8px;
+
+  /* Inner white toolbar */
+  --toolbar-bg: #ffffff;
+  --toolbar-border: rgba(0, 0, 0, 0.18);
+  --toolbar-divider: rgba(0, 0, 0, 0.08);
+  --icon-color: #1a1a1a;
+  --icon-muted: #4a4a4a;
+
+  /* Active selection — Epic Pen's signature cyan */
+  --active-bg: #29c6f0;
+  --active-fg: #ffffff;
+  --hover-bg: rgba(0, 0, 0, 0.06);
+
+  /* The pink/magenta corner triangle marker indicating a flyout */
+  --marker-color: #ec1e79;
+  --marker-active: #ffffff;
+
+  /* Dark grey flyout strip */
+  --flyout-bg: #4d4945;
+  --flyout-border: #2c2a28;
+  --flyout-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --flyout-icon: #ececec;
+  --flyout-active-bg: #29c6f0;
+
+  /* White tooltip with bold dark text */
+  --tooltip-bg: #ffffff;
+  --tooltip-fg: #1a1a1a;
+  --tooltip-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -12,215 +43,493 @@
 html,
 body {
   margin: 0;
+  padding: 0;
   width: 100%;
   height: 100%;
-  overflow: hidden;
   background: transparent;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--icon-color);
+  user-select: none;
 }
 
-button,
-input,
-select {
+button {
   font: inherit;
+  color: inherit;
 }
 
-.control-panel {
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Outer dark panel ---------- */
+
+.panel {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 76px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 100vw;
-  height: 100vh;
-  overflow: auto;
-  padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  background: rgba(24, 28, 31, 0.95);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.34);
-  backdrop-filter: blur(14px);
-}
-
-.control-panel header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  padding: 8px 8px 10px;
+  background: var(--panel-bg);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   -webkit-app-region: drag;
 }
 
-h1,
-h2,
-p {
-  margin: 0;
+.root.is-right-docked .panel {
+  left: auto;
+  right: 6px;
 }
 
-h1 {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
+/* ---------- Round logo / drag handle ---------- */
 
-h2 {
-  font-size: 12px;
-  color: rgba(242, 244, 243, 0.7);
-  text-transform: uppercase;
-}
-
-.control-panel header p,
-.output-card p {
-  color: rgba(242, 244, 243, 0.62);
-  line-height: 1.35;
-}
-
-.window-actions {
+.logo {
   display: flex;
-  gap: 6px;
-  -webkit-app-region: no-drag;
-}
-
-.window-actions button {
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 6px;
-  color: #f2f4f3;
-  background: rgba(255, 255, 255, 0.08);
-  cursor: pointer;
-}
-
-.tool-grid,
-.action-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-
-.tool,
-.action-row button,
-.primary-action,
-.keybind-row button,
-#resetKeybindsButton {
-  min-height: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 7px;
-  color: #f2f4f3;
-  background: rgba(45, 52, 56, 0.96);
-  cursor: pointer;
-}
-
-.tool:hover,
-.action-row button:hover,
-.primary-action:hover,
-.window-actions button:hover,
-.keybind-row button:hover,
-#resetKeybindsButton:hover {
-  background: rgba(56, 65, 70, 0.96);
-}
-
-.tool.is-active,
-.action-row button.is-active {
-  border-color: #33d17a;
-  background: rgba(51, 209, 122, 0.22);
-}
-
-.primary-action {
-  color: #102016;
-  background: #33d17a;
-  font-weight: 700;
-}
-
-.primary-action:hover {
-  background: #45e18b;
-}
-
-.field {
-  display: grid;
-  gap: 6px;
-  color: rgba(242, 244, 243, 0.72);
-  font-size: 13px;
-}
-
-.field input[type="color"] {
-  width: 100%;
-  height: 38px;
-  border: 0;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: 2px 0 10px;
   padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #1a1816;
+  cursor: move;
+  -webkit-app-region: drag;
+  transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.logo:hover {
+  transform: scale(1.05);
+  background: #221f1c;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+.logo svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---------- Inner white toolbar strip ---------- */
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  width: 56px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 3px;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+.tool-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 42px;
+  padding: 0;
+  border: 0;
   background: transparent;
-}
-
-.field input[type="range"] {
-  width: 100%;
-  accent-color: #33d17a;
-}
-
-select {
-  width: 100%;
-  min-height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 7px;
-  color: #f2f4f3;
-  background: rgba(45, 52, 56, 0.96);
-  padding: 0 8px;
-}
-
-.settings-panel {
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  padding-top: 10px;
-}
-
-.settings-panel summary {
+  color: var(--icon-color);
   cursor: pointer;
-  font-weight: 700;
-  list-style: none;
+  transition: background 80ms ease, color 80ms ease;
 }
 
-.settings-panel summary::-webkit-details-marker {
+.tool-btn:hover:not(.is-active):not(:disabled) {
+  background: var(--hover-bg);
+}
+
+.tool-btn:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.tool-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* Active = full-width cyan fill, white icons (Epic Pen signature) */
+.tool-btn.is-active {
+  background: var(--active-bg);
+  color: var(--active-fg);
+}
+
+.tool-btn svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+/* Pink corner triangle indicating a flyout / sub-menu */
+.tool-btn.has-flyout::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 9px 9px;
+  border-color: transparent transparent var(--marker-color) transparent;
+  pointer-events: none;
+}
+
+/* On active state the triangle becomes white so it stays visible on cyan */
+.tool-btn.is-active.has-flyout::after {
+  border-color: transparent transparent var(--marker-active) transparent;
+}
+
+.dot-marker,
+.flyout-marker {
   display: none;
 }
 
-.settings-panel summary::after {
-  content: "+";
-  float: right;
-  color: rgba(242, 244, 243, 0.6);
+/* ---------- Stroke size button (large dot) ---------- */
+
+.size-btn .size-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--icon-color);
+  border-radius: 50%;
+  transition: width 100ms ease, height 100ms ease, background 80ms ease;
 }
 
-.settings-panel[open] summary::after {
-  content: "-";
+.tool-btn.is-active .size-dot {
+  background: var(--active-fg);
 }
 
-.settings-panel[open] {
+/* ---------- Color quadrants & current-color row ---------- */
+
+.color-btn {
+  height: 48px;
+  border-top: 1px solid var(--toolbar-divider);
+}
+
+.color-quadrants {
   display: grid;
-  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: 30px;
+  height: 30px;
+  border-radius: 1px;
+  overflow: hidden;
+  border: 1px solid #1a1a1a;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
 
-.setting-group,
-.keybind-section {
-  display: grid;
-  gap: 9px;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.035);
+.color-quadrants > span {
+  display: block;
 }
 
-.toggle-row {
+.current-color-btn {
+  height: 32px;
+  padding: 4px 6px;
+}
+
+.current-color-swatch {
+  width: 100%;
+  height: 100%;
+  background: #111111;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Window actions (min/close) ---------- */
+
+.window-actions {
+  display: none;
+  flex-direction: row;
+  gap: 4px;
+  margin-top: 8px;
+  -webkit-app-region: no-drag;
+}
+
+.panel.show-window-actions .window-actions {
+  display: flex;
+}
+
+.window-actions button {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.window-actions button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.window-actions svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Flyouts ---------- */
+
+.flyout-host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Default sub-menu — dark grey horizontal strip */
+.flyout {
+  position: absolute;
+  top: 0;
+  left: 96px;
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  background: var(--flyout-bg);
+  border: 1px solid var(--flyout-border);
+  border-radius: 3px;
+  box-shadow: var(--flyout-shadow);
+  pointer-events: auto;
+  z-index: 50;
+}
+
+.flyout.is-open {
+  display: flex;
+}
+
+.flyout-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--flyout-icon);
+  cursor: pointer;
+  transition: background 80ms ease, color 80ms ease;
+}
+
+.flyout-btn:hover:not(:disabled):not(.is-active) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.flyout-btn.is-active {
+  background: var(--flyout-active-bg);
+  color: #ffffff;
+}
+
+.flyout-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.flyout-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Small grey dot in the upper right, mimicking Epic Pen's sub-menu marker */
+.flyout-btn::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.flyout-btn.is-active::before {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* The size-flyout's preview already conveys selection — the dot would visually compete */
+.size-flyout-btn::before {
+  display: none;
+}
+
+/* ---------- Size flyout ---------- */
+
+.size-flyout-btn {
+  width: 42px;
+}
+
+.size-preview {
+  display: block;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+/* ---------- Color flyout ---------- */
+
+.color-flyout {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.18);
+  width: 168px;
+}
+
+.color-flyout .flyout-btn::before {
+  display: none;
+}
+
+.color-grid {
   display: grid;
-  grid-template-columns: 18px 1fr;
-  align-items: start;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.color-swatch {
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: transform 80ms ease, outline-offset 80ms ease;
+}
+
+.color-swatch:hover {
+  transform: scale(1.06);
+}
+
+.color-swatch.is-active {
+  outline: 2px solid var(--active-bg);
+  outline-offset: 1px;
+}
+
+.custom-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  color: rgba(242, 244, 243, 0.82);
-  font-size: 13px;
-  line-height: 1.3;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  color: #1a1a1a;
 }
 
-.toggle-row input {
-  margin-top: 1px;
-  accent-color: #33d17a;
+.custom-color input[type="color"] {
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ---------- Settings drawer ---------- */
+
+.drawer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: 220px;
+  max-height: 700px;
+  padding: 12px;
+  overflow: auto;
+  background: rgba(31, 29, 27, 0.97);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f0f0f0;
+}
+
+.drawer .flyout-btn::before {
+  display: none;
+}
+
+.drawer-header h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.drawer-header p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: rgba(240, 240, 240, 0.65);
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-section h2 {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: rgba(240, 240, 240, 0.55);
+}
+
+.drawer select,
+.drawer button {
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f0f0f0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.drawer select:hover,
+.drawer button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.output-section a {
+  color: var(--active-bg);
+  font-size: 12px;
+  word-break: break-all;
+  text-decoration: none;
+}
+
+.output-section a:hover {
+  text-decoration: underline;
+}
+
+.output-section .hint {
+  margin: 0;
+  font-size: 11px;
+  color: rgba(240, 240, 240, 0.55);
+  line-height: 1.35;
 }
 
 .keybind-list {
-  display: grid;
-  gap: 6px;
-  max-height: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
   overflow: auto;
 }
 
@@ -228,27 +537,61 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 96px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .keybind-row span {
-  color: rgba(242, 244, 243, 0.8);
-  font-size: 13px;
+  font-size: 12px;
+  color: rgba(240, 240, 240, 0.85);
 }
 
-.keybind-row button,
+.keybind-row button {
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
 #resetKeybindsButton {
-  min-height: 30px;
+  margin-top: 4px;
 }
 
-.output-card {
-  display: grid;
-  gap: 7px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+/* ---------- Tooltip ---------- */
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  padding: 7px 11px;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  border-radius: 3px;
+  box-shadow: var(--tooltip-shadow);
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: none;
+  z-index: 200;
+  max-width: 220px;
+  white-space: nowrap;
 }
 
-.output-card a {
-  color: #8ff0b8;
-  word-break: break-all;
+.tooltip.is-visible {
+  display: block;
+}
+
+.tooltip-label {
+  display: block;
+  font-weight: 500;
+}
+
+.tooltip-hotkey {
+  display: block;
+  margin-top: 1px;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--tooltip-fg);
+}
+
+.tooltip-hotkey:empty {
+  display: none;
 }

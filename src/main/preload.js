@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('telestrator', {
   setBackground: (background) => ipcRenderer.send('toolbar:set-background', background),
   setPassThrough: (shouldPassThrough) => ipcRenderer.send('toolbar:set-pass-through', shouldPassThrough),
   setDisplay: (displayId) => ipcRenderer.send('toolbar:set-display', displayId),
+  setExpanded: (expanded) => ipcRenderer.send('toolbar:set-expanded', expanded),
+  setInteractiveRegions: (rects) => ipcRenderer.send('toolbar:set-interactive-regions', rects),
   minimize: () => ipcRenderer.send('window:minimize'),
   close: () => ipcRenderer.send('window:close'),
   onOverlaySetToolState: (callback) => ipcRenderer.on('overlay:set-tool-state', (_event, state) => callback(state)),
@@ -21,6 +23,7 @@ contextBridge.exposeInMainWorld('telestrator', {
   onOverlaySetBackground: (callback) => ipcRenderer.on('overlay:set-background', (_event, background) => callback(background)),
   onOverlaySetDrawingState: (callback) => ipcRenderer.on('overlay:set-drawing-state', (_event, state) => callback(state)),
   onOverlaySetPassThrough: (callback) => ipcRenderer.on('overlay:set-pass-through', (_event, shouldPassThrough) => callback(shouldPassThrough)),
+  onToolbarDockSide: (callback) => ipcRenderer.on('toolbar:dock-side', (_event, side) => callback(side)),
   onToolbarToggleDrawMode: (callback) => ipcRenderer.on('toolbar:toggle-draw-mode', callback),
   onToolbarShortcut: (callback) => ipcRenderer.on('toolbar:shortcut', (_event, shortcut) => callback(shortcut))
 });
